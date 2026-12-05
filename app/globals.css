@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand. Contrast: ink on pink 7.8:1, plum on blush 7.6:1, white on pink fails (2.6:1), so never use it. */
+  --color-pink: #ca8fb5;
+  --color-pink-press: #b97aa3;
+  --color-ink: #070709;
+  --color-surface: #141117;
+  --color-blush: #f8eef4;
+  --color-plum: #6e3a5e;
+  --color-muted: #5c5059;
+  --color-muted-dark: #b5aab1;
+  --color-line: #e8d9e2;
+
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-shoulders), "Arial Narrow", Impact, sans-serif;
+
+  --ease-hover: cubic-bezier(0.2, 0, 0, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --radius-control: 6px;
+  --spacing-18: 4.5rem;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background: var(--color-white);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-plum);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .on-dark :focus-visible,
+  .on-pink :focus-visible {
+    outline-color: currentColor;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--color-pink);
+  }
+}
+
+@utility shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 84rem;
+  padding-inline: clamp(1.25rem, 4.5vw, 3.5rem);
+}
+
+/* Small tracked label above headings. */
+@utility eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@utility section-title {
+  font-size: clamp(3rem, 8.5vw, 6.5rem);
+}
+
+/* The "pink wall": wagon pink with a faint printed grain, used for the menu only. */
+@utility pink-wall {
+  background-color: var(--color-pink);
+  background-image: url("/grain.png");
+  background-size: 192px 192px;
+}
+
+/* Photographer's crop marks in the corners of an empty photo slot. */
+@utility crop-marks {
+  --m: linear-gradient(currentColor, currentColor);
+  background-image: var(--m), var(--m), var(--m), var(--m), var(--m), var(--m), var(--m), var(--m);
+  background-repeat: no-repeat;
+  background-size:
+    18px 1px, 1px 18px, 18px 1px, 1px 18px,
+    18px 1px, 1px 18px, 18px 1px, 1px 18px;
+  background-position:
+    0 0, 0 0, 100% 0, 100% 0,
+    0 100%, 0 100%, 100% 100%, 100% 100%;
+}
+
+/* Reviews marquee: two copies of the list slide left by one copy's width. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee var(--marquee-duration, 60s) linear infinite;
+    will-change: transform;
+  }
+
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track,
+  .marquee[data-paused="true"] .marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* Hero load, once: the photo opens upward. The headline never moves, so it paints at once. */
+  .hero-photo {
+    animation: open-up 900ms var(--ease-settle) 120ms both;
+  }
+
+  @keyframes open-up {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  .status-dot-live::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: inherit;
+    animation: ping 2s var(--ease-settle) infinite;
+  }
+
+  @keyframes ping {
+    75%,
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+
+  [data-reveal] {
+    transition:
+      opacity 700ms var(--ease-settle),
+      transform 700ms var(--ease-settle);
+  }
+
+  [data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  /* Grid items settle one after another, not all at once. */
+  li[data-reveal]:nth-child(2) {
+    transition-delay: 70ms;
+  }
+  li[data-reveal]:nth-child(3) {
+    transition-delay: 140ms;
+  }
+  li[data-reveal]:nth-child(n + 4) {
+    transition-delay: 210ms;
+  }
+}
+
+/* Reduced motion: the marquee becomes a row you can swipe or scroll. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .marquee-track > [aria-hidden="true"],
+  .marquee-toggle {
+    display: none;
+  }
+
+  .marquee-track li {
+    scroll-snap-align: start;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
